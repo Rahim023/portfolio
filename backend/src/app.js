@@ -1,6 +1,5 @@
 const express = require("express");
 const cors = require("cors");
-const nodemailer = require("nodemailer");
 
 const escapeHtml = (value) => String(value)
   .replaceAll("&", "&amp;")
@@ -42,13 +41,10 @@ app.post("/api/contact", async (request, response) => {
   ) {
     return response.status(400).json({ message: "Please check the form fields and try again." });
   }
-  const { SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, SMTP_FROM } = process.env;
-  const port = Number(SMTP_PORT);
-  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS || !SMTP_FROM ||
-      SMTP_FROM.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(SMTP_FROM) ||
-      !Number.isInteger(port) || port < 1 || port > 65535 ||
-      !["true", "false"].includes(SMTP_SECURE)) {
-    console.error("Contact email failed: SMTP email service is not configured.");
+
+  const { BREVO_API_KEY } = process.env;
+  if (!BREVO_API_KEY) {
+    console.error("Contact email failed: Brevo API key is not configured.");
     return response.status(503).json({ message: "Email service is not configured yet." });
   }
 
@@ -59,23 +55,23 @@ app.post("/api/contact", async (request, response) => {
     const safeMessage = escapeHtml(message.trim());
     const mailtoEmail = encodeURIComponent(email.trim());
     const plainMessage = message.trim().replace(/\r/g, "").replace(/\n/g, "\n");
-    const transporter = nodemailer.createTransport({
-      host: SMTP_HOST,
-      port,
-      secure: SMTP_SECURE === "true",
-      requireTLS: SMTP_SECURE === "false",
-      auth: { user: SMTP_USER, pass: SMTP_PASS },
-      connectionTimeout: 10000,
-      greetingTimeout: 10000,
-      socketTimeout: 20000,
-    });
-    await transporter.sendMail({
-      from: { name: "Portfolio Contact", address: SMTP_FROM },
-      to: "rahimkhan231205@gmail.com",
-      replyTo: { name: name.trim(), address: email.trim() },
+
+    const emailPayload = {
+      sender: {
+        name: "Portfolio Contact",
+        email: "rahimkhan231205@gmail.com",
+      },
+      to: [{
+        email: "rahimkhan231205@gmail.com",
+        name: "Abdul Rahim",
+      }],
+      replyTo: {
+        email: email.trim(),
+        name: name.trim(),
+      },
       subject: `${subject.trim()} — ${name.trim()}`,
-      text: `New portfolio inquiry\n\nName: ${name.trim()}\nEmail: ${email.trim()}\nSubject: ${subject.trim()}\n\nMessage:\n${plainMessage}\n\nSent from Abdul Rahim's portfolio contact form.`,
-      html: `
+      textContent: `New portfolio inquiry\n\nName: ${name.trim()}\nEmail: ${email.trim()}\nSubject: ${subject.trim()}\n\nMessage:\n${plainMessage}\n\nSent from Abdul Rahim's portfolio contact form.`,
+      htmlContent: `
 <!doctype html>
 <html>
   <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Portfolio inquiry</title></head>
@@ -101,8 +97,24 @@ app.post("/api/contact", async (request, response) => {
       <div style="padding-top:16px;text-align:center;color:#8a909b;font-size:11px">Received through the portfolio contact form</div>
     </div>
   </body>
-</html>`
+</html>`,
+    };
+
+    const brevoResponse = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "api-key": BREVO_API_KEY,
+      },
+      body: JSON.stringify(emailPayload),
     });
+
+    if (!brevoResponse.ok) {
+      const errorData = await brevoResponse.json();
+      console.error("Contact email failed: Brevo API returned", brevoResponse.status, errorData);
+      return response.status(500).json({ message: "Unable to send your message right now." });
+    }
+
     return response.status(200).json({ message: "Message sent successfully." });
   } catch (error) {
     console.error("Contact email failed:", error.message);
