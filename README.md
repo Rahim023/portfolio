@@ -8,7 +8,7 @@ A responsive, full-stack developer portfolio designed to present my projects, te
 - **Backend API:** https://portfolio-29ge.onrender.com
 - **Contact:** rahimkhan231205@gmail.com
 
-The portfolio includes interactive project previews, animated skill listings, smooth section navigation, and a production contact form that sends messages through a secure Node.js and Nodemailer backend.
+The portfolio includes interactive project previews, animated skill listings, smooth section navigation, and a contact form that sends messages through a Node.js backend using SMTP.
 
 ---
 
@@ -27,7 +27,7 @@ The portfolio includes interactive project previews, animated skill listings, sm
 - Node.js
 - Express.js
 - CORS configuration for local and production origins
-- Nodemailer with Gmail SMTP
+- Nodemailer with SMTP
 - Environment-based configuration using dotenv
 
 ### Deployment and Services
@@ -56,15 +56,16 @@ The portfolio includes interactive project previews, animated skill listings, sm
 - Elegant profile and contact interactions
 - Server-side contact validation and spam protection
 - HTML and plain-text email delivery through Nodemailer
-- Environment-based API, CORS, and SMTP configuration
+- No database or admin account for contact messages
+- Environment-based API, CORS, and email configuration
 
 ---
 
 ## Local Development
 
 ### Prerequisites
-- Node.js and npm
-- SMTP credentials for the contact backend
+- Node.js 20 or newer and npm
+- SMTP credentials for the contact backend (for Gmail, use an app password)
 
 ### Frontend
 
@@ -88,16 +89,18 @@ npm install
 npm start
 ```
 
-Use `backend/.env.example` as a template for local SMTP and CORS settings. Start the backend at `http://localhost:5000`.
+Copy `backend/.env.example` to `backend/.env` and set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_FROM`, `SMTP_USER`, and `SMTP_PASS` to your SMTP provider's settings. `SMTP_FROM` must be an email address authorized by your provider; for Gmail, use the authenticated Gmail address or an authorized send-as alias. For Gmail, enable 2-Step Verification and create an app password; use port 465 with `SMTP_SECURE=true`. For STARTTLS on port 587 use `SMTP_SECURE=false`. Keep credentials on the backend only. Start the backend at `http://localhost:5000`.
+
+Messages are sent to `rahimkhan231205@gmail.com` and are not stored in a database. `SMTP_FROM` is the sender, and the visitor's email is set as Reply-To so replies go to the visitor. The visitor's email cannot reliably be used as From without their authorization.
 
 ---
 
 ## Production Deployment
 
 1. Build and deploy the React application to Netlify.
-2. Deploy the Express API to Render.
-3. Configure the Render environment with `CLIENT_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `CONTACT_TO`.
-4. Set `REACT_APP_API_URL` to the Render backend URL before building the frontend.
+2. Deploy the Express API to a host that allows outbound SMTP.
+3. Configure the backend host with `CLIENT_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_FROM`, `SMTP_USER`, and `SMTP_PASS`. Use Node.js 20 or newer. Render's free web services block SMTP ports 25, 465, and 587; use a paid instance or another host that permits outbound SMTP.
+4. Set `REACT_APP_API_URL` to the deployed backend URL before building the frontend on Netlify. For local development, set it to `http://localhost:5000` and start the backend locally.
 5. Use the `/api/health` endpoint to verify backend availability.
 
 ---
@@ -115,7 +118,7 @@ The API includes request validation, a honeypot field check, HTML escaping, and 
 
 - Developed reusable React components, animated interfaces, and responsive layouts across desktop and mobile devices. 
 
-- Built and integrated a Node.js contact-service API using Express, Nodemailer, SMTP, validation, and CORS controls. 
+- Built and integrated a Node.js contact-service API using Express, Nodemailer, SMTP, validation, and CORS controls.
 
 - Designed and deployed an e-commerce project with React, Node.js, MongoDB, REST APIs, Cloudinary media management, and an admin panel. 
 

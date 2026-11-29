@@ -61,5 +61,26 @@ export const projects = [
     problem: "Explore secure business logic for a Java banking-style application.",
     responsibilities: ["Backend design and implementation are planned"],
     lessons: "Implementation lessons will be documented after development begins."
+  },
+  {
+    id: "roamora",
+    slug: "roamora",
+    title: "Roamora",
+    summary: "AI-powered full-stack travel and booking platform with interactive maps, personalized trip planning, and business analytics.",
+    description: "A complete MERN stack travel application featuring AI-generated itineraries, travel package discovery, secure authentication, dynamic animations, and an advanced admin dashboard for managing travel operations.",
+    category: "Full Stack",
+    technologies: ["React", "JavaScript", "Node.js", "Express.js", "MongoDB", "REST APIs", "Bootstrap", "GSAP", "ScrollTrigger", "Framer Motion", "React Bits", "React Leaflet", "Recharts", "Google Gemini API", "Google OAuth", "JWT", "Zod", "Brevo API", "Cloudinary", "Vite"],
+    status: "Live",
+    featured: true,
+    thumbnail: "https://res.cloudinary.com/divypkla0/image/upload/v1795908894/Screenshot_2026-11-28_133752_aao5qd.png",
+    screenshots: ["https://res.cloudinary.com/divypkla0/image/upload/v1795908894/Screenshot_2026-11-28_133752_aao5qd.png"],
+    githubUrl: "https://github.com/Rahim023/roamora.git",
+    liveUrl: "https://roamoraa.netlify.app/",
+    features: ["AI-powered personalized trip planner using Google Gemini API", "Interactive destination maps using React Leaflet", "Advanced admin dashboard with Recharts analytics", "Google OAuth and JWT authentication", "Travel package booking and departure management", "Advanced search and filtering", "Trip comparison and wishlist management", "Customer reviews and ratings", "Automated email confirmations using Brevo API", "GSAP ScrollTrigger animations", "React Bits and CodePen component integration", "Dynamic day and night themes", "Responsive user interface"],
+    challenges: ["Integrating generative AI into travel planning", "Managing complex database relationships", "Implementing authentication and authorization", "Resolving CORS and production deployment issues", "Balancing advanced animations with frontend performance", "Visualizing business data through interactive dashboards"],
+    solutions: ["Integrated Google Gemini API for personalized itinerary generation", "Implemented modular MVC backend architecture", "Integrated Google OAuth and JWT-based authentication", "Configured environment-based API communication and CORS", "Built reusable animated React components", "Implemented Recharts for interactive business analytics", "Replaced SMTP with Brevo HTTPS API for email delivery"],
+    problem: "Build an intelligent travel platform that simplifies destination discovery, personalized trip planning, and booking while providing businesses with centralized management and data-driven insights.",
+    responsibilities: ["Full-stack application development", "Frontend UI/UX implementation", "REST API development and integration", "MongoDB database modeling", "Generative AI integration", "Authentication and authorization", "Interactive map implementation", "Admin dashboard and business analytics", "Advanced frontend animations", "Third-party API integration", "Debugging and cloud deployment"],
+    lessons: ["Integrating generative AI into business applications", "Building scalable and reusable application architecture", "Managing secure authentication and third-party integrations", "Transforming raw data into actionable business insights", "Balancing interactive UI design with application performance", "Troubleshooting production deployment issues"]
   }
 ];

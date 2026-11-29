@@ -40,20 +40,28 @@ export default function Contact() {
       return;
     }
     setSubmitting(true);
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 45000);
     try {
-      const apiUrl = (process.env.REACT_APP_API_URL || "https://portfolio-29ge.onrender.com").replace(/\/$/, "");
+      const apiUrl = (process.env.REACT_APP_API_URL || "https://portfolio-29ge.onrender.com||http://localhost:3000").replace(/\/$/, "");
       const response = await fetch(`${apiUrl}/api/contact`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email: senderEmail, subject: subjectText, message, website: String(data.get("website") || "") })
+        body: JSON.stringify({ name, email: senderEmail, subject: subjectText, message, website: String(data.get("website") || "") }),
+        signal: controller.signal,
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.message || "Unable to send your message.");
-      setStatus({ type: "success", title: "Message sent", message: "Thank you. Your message has reached Abdul’s inbox." });
+      setStatus({ type: "success", title: "Message sent", message: "Thank you. Your message has been sent to Abdul." });
       form.reset();
     } catch (error) {
-      setStatus({ type: "error", title: "Message not sent", message: error.message || "Unable to send your message. Please try again." });
+      if (error.name === "AbortError") {
+        setStatus({ type: "error", title: "Delivery not confirmed", message: "The request timed out. Your message may still have been sent; please check before trying again." });
+      } else {
+        setStatus({ type: "error", title: "Message not sent", message: error.message || "Unable to send your message. Please try again." });
+      }
     } finally {
+      window.clearTimeout(timeout);
       setSubmitting(false);
     }
   };
@@ -107,7 +115,7 @@ export default function Contact() {
               <motion.div className="contact-modal-icon" initial={{ scale: 0, rotate: -12 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", delay: 0.12 }}>
                 {status.type === "success" ? <MailCheck size={28} /> : <CircleAlert size={28} />}
               </motion.div>
-              <span className="contact-modal-label">{status.type === "success" ? "Delivery confirmed" : "Action required"}</span>
+              <span className="contact-modal-label">{status.type === "success" ? "Message sent" : "Action required"}</span>
               <h2 id="contact-modal-title">{status.title}</h2>
               <p>{status.message}</p>
               <motion.button type="button" onClick={() => setStatus(null)} whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
